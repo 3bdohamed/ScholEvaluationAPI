@@ -31,5 +31,6 @@ namespace firstweb.Models
         public DateTime? closetime => authorityDate?.AddMinutes(45);
         public IEnumerable<solvedexercise>? solvedexercises { get; set; }
         public studentclasses? studentclasses { get; set; }
-}
+        public IEnumerable<DateTime> AttendanceDays { get; set; } = new List<DateTime>();
+    }
 }

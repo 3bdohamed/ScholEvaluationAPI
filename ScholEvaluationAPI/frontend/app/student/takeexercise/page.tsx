@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { apiUrl } from "@/lib/api";
+import StudentPageShell from "../components/page-shell";
 
 interface Student {
   id: number;
@@ -320,20 +321,13 @@ export default function TakeExercisePage() {
   );
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div>
-          <Link href="/student" className="text-sm font-medium text-blue-600 hover:text-blue-700">
-            ← Back to dashboard
-          </Link>
-          <h1 className="mt-2 text-2xl font-bold text-gray-800">Take exercise</h1>
-          {exercise && (
-            <p className="mt-1 text-sm text-gray-600">
-              {exercise.type} · {exercise.subjects?.subjectName ?? "Exercise"} · {exercise.evaluationNum}
-            </p>
-          )}
-        </div>
-
+    <StudentPageShell
+      title="Take exercise"
+      subtitle={exercise
+        ? `${exercise.type} · ${exercise.subjects?.subjectName ?? "Exercise"} · ${exercise.evaluationNum}`
+        : "Complete your assigned exercise and submit your answers."}
+      backHref="/student"
+    >
         {isLoading ? (
           <p className="rounded-xl bg-white p-6 text-gray-600 shadow-sm" role="status">
             Loading exercise…
@@ -360,7 +354,7 @@ export default function TakeExercisePage() {
             )}
 
             {paragraphs.map((paragraph) => (
-              <section key={paragraph.id} className="space-y-4 rounded-xl bg-white p-5 shadow-sm">
+              <section key={paragraph.id} className="space-y-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-xl shadow-blue-100/40">
                 <div>
                   {paragraph.title && <h2 className="text-lg font-semibold text-gray-800">{paragraph.title}</h2>}
                   {paragraph.paragraphbody && (
@@ -375,7 +369,7 @@ export default function TakeExercisePage() {
             ))}
 
             {(topLevelQuestions.length > 0 || topLevelWrittenQuestions.length > 0) && (
-              <section className="space-y-4 rounded-xl bg-white p-5 shadow-sm">
+              <section className="space-y-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-xl shadow-blue-100/40">
                 {topLevelQuestions.map(renderQuestion)}
                 {topLevelWrittenQuestions.map(renderWrittenQuestion)}
               </section>
@@ -385,7 +379,7 @@ export default function TakeExercisePage() {
               <button
                 type="submit"
                 disabled={isSubmitting || isSubmitted}
-                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200/50 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? "Submitting…" : isSubmitted ? "Submitted" : "Submit answers"}
               </button>
@@ -397,7 +391,6 @@ export default function TakeExercisePage() {
             </div>
           </form>
         ) : null}
-      </div>
-    </main>
+    </StudentPageShell>
   );
 }

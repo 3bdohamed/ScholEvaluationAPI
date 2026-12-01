@@ -53,6 +53,16 @@ namespace ScholEvaluationAPI.Controllers
                .Include(s => s.solvedexercises).ThenInclude(s => s.question)
                .Include(s => s.solvedexercises).ThenInclude(s => s.sqwrites).ThenInclude(s=>s.qwrite)
                .FirstOrDefault(s => s.studentcode == User.FindFirst(ClaimTypes.Name).Value);
+                if (student == null)
+                {
+                    return NotFound();
+                }
+                if (!student.AttendanceDays.Any(day => day == DateTime.Now.Date))
+                {
+                    //student.AttendanceDays = [];
+                    student.AttendanceDays=student.AttendanceDays.Append(DateTime.Now.Date).ToList();
+                    _context.SaveChanges();
+                }
                 student.studentclasses.students = null;
                 foreach (var item in student.studentclasses.teatcherstudents)
                 {

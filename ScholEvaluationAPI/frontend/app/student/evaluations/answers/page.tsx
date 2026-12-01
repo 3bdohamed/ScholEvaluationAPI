@@ -1,9 +1,9 @@
 'use client';
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api";
+import StudentPageShell from "../../components/page-shell";
 
 interface EvaluationQuestion {
   id: number;
@@ -181,7 +181,7 @@ export default function EvaluationAnswersPage() {
     return (
       <article
         key={`${keyPrefix}-question-${question.id}`}
-        className="rounded-xl bg-white p-5 shadow-sm"
+        className="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100/40"
       >
         <h3 className="font-semibold text-gray-800">
           Question {index + 1}{question.ask ? `: ${question.ask}` : ""}
@@ -226,7 +226,7 @@ export default function EvaluationAnswersPage() {
     return (
       <article
         key={`${keyPrefix}-written-answer-${writtenAnswer.id}`}
-        className="rounded-xl bg-white p-5 shadow-sm"
+        className="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100/40"
       >
         <h3 className="font-semibold text-gray-800">
           Written answer {index + 1}{title ? `: ${title}` : ""}
@@ -254,23 +254,14 @@ export default function EvaluationAnswersPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div>
-          <Link
-            href={backHref}
-            className="text-sm font-medium text-blue-600 hover:text-blue-700"
-          >
-            ← Back to {category === "evaluation" ? "evaluations" : category === "assignment" ? "assignments" : "homework"}
-          </Link>
-          <h1 className="mt-2 text-2xl font-bold text-gray-800">{submissionTitle} answers</h1>
-          {evaluation && (
-            <p className="mt-1 text-sm text-gray-600">
-              {evaluation.exercise.subjects.subjectName} · {submissionTitle} {evaluation.exercise.evaluationNum}
-            </p>
-          )}
-        </div>
-
+    <StudentPageShell
+      title={`${submissionTitle} answers`}
+      subtitle={evaluation
+        ? `${evaluation.exercise.subjects.subjectName} · ${submissionTitle} ${evaluation.exercise.evaluationNum}`
+        : "Review your submitted answers and feedback."}
+      backHref={backHref}
+      backLabel={`Back to ${category === "evaluation" ? "evaluations" : category === "assignment" ? "assignments" : "homework"}`}
+    >
         {isLoading ? (
           <p className="rounded-xl bg-white p-6 text-gray-600 shadow-sm" role="status">
             Loading answers…
@@ -292,7 +283,7 @@ export default function EvaluationAnswersPage() {
               return (
                 <div key={`paragraph-${paragraph.id}`} className="space-y-3">
                   {(paragraph.title || paragraph.paragraphbody || paragraph.correctdegree !== null) && (
-                    <article className="rounded-xl border border-blue-100 bg-blue-50 p-5">
+                    <article className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
                       {paragraph.title && (
                         <h2 className="font-semibold text-gray-800 text-center">{paragraph.title}</h2>
                       )}
@@ -321,7 +312,6 @@ export default function EvaluationAnswersPage() {
             )}
           </section>
         )}
-      </div>
-    </main>
+    </StudentPageShell>
   );
 }

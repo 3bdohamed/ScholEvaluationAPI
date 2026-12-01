@@ -1,9 +1,9 @@
 'use client';
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { apiUrl } from "@/lib/api";
+import StudentPageShell from "../components/page-shell";
 
 interface Subject {
   id: number;
@@ -239,37 +239,29 @@ export default function StudentDegreesPage() {
   const totalPossible = subjects.reduce((total, subject) => total + subject.totalPossible, 0);
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <Link href="/student" className="text-sm font-medium text-blue-600 hover:text-blue-700">
-              ← Back to dashboard
-            </Link>
-            <h1 className="mt-2 text-2xl font-bold text-gray-800">Subject degrees & exercises</h1>
-            <p className="mt-1 text-sm text-gray-600">
-              See your scores and which evaluations, class assignments, and homework are still unsolved.
+    <StudentPageShell
+      title="Subject degrees & exercises"
+      subtitle="See your scores and which evaluations, class assignments, and homework are still unsolved."
+      backHref="/student"
+    >
+      {!isLoading && !error && data && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-lg shadow-blue-100/40">
+            <p className="text-xs text-gray-500">Solved</p>
+            <p className="font-semibold text-gray-800">{totalSolved}/{totalExercises}</p>
+          </div>
+          <div className="rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-lg shadow-blue-100/40">
+            <p className="text-xs text-gray-500">Points earned</p>
+            <p className="font-semibold text-gray-800">{totalCorrect}/{totalPossible}</p>
+          </div>
+          <div className="col-span-2 rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-lg shadow-blue-100/40 sm:col-span-1">
+            <p className="text-xs text-gray-500">Overall percentage</p>
+            <p className="font-semibold text-blue-700">
+              {getScorePercentage(totalCorrect, totalPossible)}%
             </p>
           </div>
-          {!isLoading && !error && data && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
-                <p className="text-xs text-gray-500">Solved</p>
-                <p className="font-semibold text-gray-800">{totalSolved}/{totalExercises}</p>
-              </div>
-              <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
-                <p className="text-xs text-gray-500">Points earned</p>
-                <p className="font-semibold text-gray-800">{totalCorrect}/{totalPossible}</p>
-              </div>
-              <div className="col-span-2 rounded-xl bg-white px-4 py-3 shadow-sm sm:col-span-1">
-                <p className="text-xs text-gray-500">Overall percentage</p>
-                <p className="font-semibold text-blue-700">
-                  {getScorePercentage(totalCorrect, totalPossible)}%
-                </p>
-              </div>
-            </div>
-          )}
         </div>
+      )}
 
         {isLoading ? (
           <p className="rounded-xl bg-white p-6 text-gray-600 shadow-sm" role="status">
@@ -286,7 +278,7 @@ export default function StudentDegreesPage() {
         ) : (
           <div className="space-y-6">
             {subjects.map(({ subject, exercises, solvedCount, totalCount, totalCorrect: subjectCorrect, totalPossible: subjectPossible }) => (
-              <section key={subject.id} className="rounded-xl bg-white p-5 shadow-sm">
+              <section key={subject.id} className="rounded-2xl border border-blue-100 bg-white p-5 shadow-xl shadow-blue-100/50">
                 <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <h2 className="text-xl font-semibold text-gray-800">{subject.subjectName}</h2>
                   <p className="text-sm font-medium text-gray-600">
@@ -333,7 +325,7 @@ export default function StudentDegreesPage() {
                           : total + getExerciseDegrees(exercise), 0);
 
                       return (
-                        <div key={category.type} className="rounded-lg border border-gray-100 p-4">
+                        <div key={category.type} className="rounded-xl border border-gray-100 p-4">
                           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <h3 className="font-semibold text-gray-800">{category.title}</h3>
                             <span className="text-sm text-gray-600">
@@ -378,7 +370,6 @@ export default function StudentDegreesPage() {
             ))}
           </div>
         )}
-      </div>
-    </main>
+    </StudentPageShell>
   );
 }

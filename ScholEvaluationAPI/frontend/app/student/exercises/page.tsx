@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api";
+import StudentPageShell from "../components/page-shell";
 
 type ExerciseCategory = "assignment" | "homework";
 
@@ -114,29 +115,19 @@ export default function StudentExercisesPage() {
   const overallPercentage = totalPossible === 0 ? 0 : Math.round((totalCorrect / totalPossible) * 100);
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Link href="/student" className="text-sm font-medium text-blue-600 hover:text-blue-700">
-              ← Back to dashboard
-            </Link>
-            <h1 className="mt-2 text-2xl font-bold text-gray-800">
-              {details?.title ?? "Student exercises"}
-            </h1>
-            <p className="mt-1 text-sm text-gray-600">
-              View all your submissions and open each one to see your answers.
-            </p>
-          </div>
-          {!isLoading && !error && (
-            <div className="rounded-xl bg-white px-5 py-4 shadow-sm">
-              <p className="text-sm text-gray-500">Overall score</p>
-              <p className="text-xl font-bold text-blue-700">
-                {totalCorrect}/{totalPossible} <span className="text-sm font-semibold">({overallPercentage}%)</span>
-              </p>
-            </div>
-          )}
+    <StudentPageShell
+      title={details?.title ?? "Student exercises"}
+      subtitle="View all your submissions and open each one to see your answers."
+      backHref="/student"
+    >
+      {!isLoading && !error && (
+        <div className="rounded-2xl border border-blue-100 bg-white px-5 py-4 shadow-lg shadow-blue-100/40">
+          <p className="text-sm text-gray-500">Overall score</p>
+          <p className="text-xl font-bold text-blue-700">
+            {totalCorrect}/{totalPossible} <span className="text-sm font-semibold">({overallPercentage}%)</span>
+          </p>
         </div>
+      )}
 
         {isLoading ? (
           <p className="rounded-xl bg-white p-6 text-gray-600 shadow-sm" role="status">
@@ -160,7 +151,7 @@ export default function StudentExercisesPage() {
               return (
                 <article
                   key={exercise.id}
-                  className="rounded-xl bg-white p-5 shadow-sm"
+                  className="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100/40 transition-shadow hover:shadow-xl"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
@@ -215,7 +206,6 @@ export default function StudentExercisesPage() {
             })}
           </section>
         )}
-      </div>
-    </main>
+    </StudentPageShell>
   );
 }

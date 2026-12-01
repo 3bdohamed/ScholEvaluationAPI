@@ -393,6 +393,10 @@ namespace ScholEvaluationAPI.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.PrimitiveCollection<string>("AttendanceDays")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("authority")
                         .HasColumnType("TEXT");
 

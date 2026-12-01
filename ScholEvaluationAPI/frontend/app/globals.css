@@ -156,6 +156,142 @@ html[data-theme="dark"] [class~="text-amber-700"] {
   color: #fde68a;
 }
 
+html[data-theme="dark"] .student-page {
+  background-color: #0b1220;
+  background-image: linear-gradient(135deg, #0b1220 0%, #111827 52%, #0c1a2a 100%) !important;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .student-page [class*="shadow-"] {
+  box-shadow: 0 12px 30px rgb(0 0 0 / 22%);
+}
+
+html[data-theme="dark"] .student-page [class~="bg-white"],
+html[data-theme="dark"] .student-page [class~="bg-white/85"] {
+  background-color: #172338;
+}
+
+html[data-theme="dark"] .student-page [class~="bg-slate-50"],
+html[data-theme="dark"] .student-page [class~="bg-gray-50"],
+html[data-theme="dark"] .student-page [class~="bg-slate-100"],
+html[data-theme="dark"] .student-page [class~="bg-gray-100"],
+html[data-theme="dark"] .student-page [class~="bg-indigo-50"],
+html[data-theme="dark"] .student-page [class~="bg-indigo-50/70"],
+html[data-theme="dark"] .student-page [class~="bg-blue-50"],
+html[data-theme="dark"] .student-page [class~="bg-blue-50/60"],
+html[data-theme="dark"] .student-page [class~="bg-cyan-50/60"] {
+  background-color: #1e2d43;
+}
+
+html[data-theme="dark"] .student-page [class~="bg-cyan-200/50"],
+html[data-theme="dark"] .student-page [class~="bg-indigo-200/50"] {
+  background-color: #334b70;
+}
+
+html[data-theme="dark"] .student-page [class~="bg-green-50"],
+html[data-theme="dark"] .student-page [class~="bg-green-100"] {
+  background-color: #15382f;
+}
+
+html[data-theme="dark"] .student-page [class~="bg-cyan-100"] {
+  background-color: #164e63;
+}
+
+html[data-theme="dark"] .student-page [class~="bg-yellow-50"],
+html[data-theme="dark"] .student-page [class~="bg-yellow-100"] {
+  background-color: #3b321d;
+}
+
+html[data-theme="dark"] .student-page [class~="bg-red-50"] {
+  background-color: #3b2029;
+}
+
+html[data-theme="dark"] .student-page [class~="text-slate-800"],
+html[data-theme="dark"] .student-page [class~="text-gray-800"],
+html[data-theme="dark"] .student-page [class~="text-gray-900"],
+html[data-theme="dark"] .student-page [class~="text-indigo-950"],
+html[data-theme="dark"] .student-page [class~="text-cyan-950"] {
+  color: #e5eefb;
+}
+
+html[data-theme="dark"] .student-page [class~="text-slate-700"],
+html[data-theme="dark"] .student-page [class~="text-gray-700"] {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .student-page [class~="text-slate-500"],
+html[data-theme="dark"] .student-page [class~="text-gray-500"],
+html[data-theme="dark"] .student-page [class~="text-gray-600"] {
+  color: #a8b7cc;
+}
+
+html[data-theme="dark"] .student-page [class~="text-indigo-600"],
+html[data-theme="dark"] .student-page [class~="text-indigo-700"],
+html[data-theme="dark"] .student-page [class~="text-blue-600"],
+html[data-theme="dark"] .student-page [class~="text-blue-700"],
+html[data-theme="dark"] .student-page [class~="text-cyan-700"],
+html[data-theme="dark"] .student-page [class~="text-blue-800"] {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .student-page [class~="text-cyan-800"] {
+  color: #a5f3fc;
+}
+
+html[data-theme="dark"] .student-page [class~="text-cyan-950"] {
+  color: #cffafe;
+}
+
+html[data-theme="dark"] .student-page [class~="text-green-700"],
+html[data-theme="dark"] .student-page [class~="text-green-800"] {
+  color: #86efac;
+}
+
+html[data-theme="dark"] .student-page [class~="text-yellow-700"],
+html[data-theme="dark"] .student-page [class~="text-amber-700"] {
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .student-page [class~="text-red-600"],
+html[data-theme="dark"] .student-page [class~="text-red-700"],
+html[data-theme="dark"] .student-page [class~="text-red-800"] {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .student-page [class~="border-blue-100"],
+html[data-theme="dark"] .student-page [class~="border-blue-200"],
+html[data-theme="dark"] .student-page [class~="border-indigo-100"],
+html[data-theme="dark"] .student-page [class~="border-indigo-200"],
+html[data-theme="dark"] .student-page [class~="border-cyan-100"],
+html[data-theme="dark"] .student-page [class~="border-green-100"],
+html[data-theme="dark"] .student-page [class~="border-green-200"],
+html[data-theme="dark"] .student-page [class~="border-yellow-100"],
+html[data-theme="dark"] .student-page [class~="border-red-100"],
+html[data-theme="dark"] .student-page [class~="border-gray-100"],
+html[data-theme="dark"] .student-page [class~="border-gray-200"],
+html[data-theme="dark"] .student-page [class~="border-gray-300"],
+html[data-theme="dark"] .student-page [class~="divide-gray-100"] {
+  border-color: #3a4b64;
+}
+
+html[data-theme="dark"] .student-page [class~="hover:bg-blue-50/60"]:hover,
+html[data-theme="dark"] .student-page [class~="hover:bg-indigo-50"]:hover,
+html[data-theme="dark"] .student-page [class~="hover:bg-gray-100"]:hover {
+  background-color: #263a56;
+}
+
+html[data-theme="dark"] .student-page input:not([type="radio"]),
+html[data-theme="dark"] .student-page textarea {
+  border-color: #475569;
+  background-color: #111c2e;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .student-page input::placeholder,
+html[data-theme="dark"] .student-page textarea::placeholder {
+  color: #94a3b8;
+}
+
 @media print {
   @page {
     margin: 16mm;
