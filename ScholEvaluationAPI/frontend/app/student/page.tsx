@@ -107,7 +107,7 @@ export default function StudentDashboard() {
         </Link>
       ) : undefined}
     >
-      <section aria-label="Student overview" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Student overview" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Link href="/student/attendance" className="group rounded-2xl border border-indigo-100 bg-white p-5 shadow-lg shadow-blue-100/50 transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
           <p className="text-sm font-semibold text-indigo-600">Attendance</p>
           <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-800">{attendanceDayCount} <span className="text-base font-semibold text-slate-500">{attendanceDayCount === 1 ? "day" : "days"}</span></p>
@@ -123,6 +123,11 @@ export default function StudentDashboard() {
           <p className="mt-2 text-3xl font-extrabold tracking-tight">{data?.solvedexercises?.length ?? 0}</p>
           <p className="mt-2 text-xs font-semibold text-blue-100">Assignments, homework & evaluations</p>
         </div>
+        <Link href="/student/news" className="group rounded-2xl border border-cyan-100 bg-white p-5 shadow-lg shadow-cyan-100/50 transition hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600">
+          <p className="text-sm font-semibold text-cyan-700">School news</p>
+          <p className="mt-2 text-lg font-extrabold tracking-tight text-slate-800">Announcements</p>
+          <p className="mt-2 text-xs font-semibold text-slate-500 transition group-hover:text-cyan-700">Read school news →</p>
+        </Link>
       </section>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using ScholEvaluationAPI.Models;
 using ScholEvaluationAPI.Models.questiongroup;
+using SchoolEvaluations.Models;
 
 namespace ScholEvaluationAPI.Data
 {
@@ -24,6 +25,8 @@ namespace ScholEvaluationAPI.Data
         public DbSet<paragraph> paragraphs { get; set; }
         public DbSet<qwrite> qwrites { get; set; }
         public DbSet<sqwrite> solvedqwrites { get; set; }
-
-        }
+        public DbSet<AcademicSetting> AcademicSettings { get; set; }
+        public DbSet<Holiday> Holidays { get; set; }
+        public DbSet<news> news { get; set; }
+    }
 }

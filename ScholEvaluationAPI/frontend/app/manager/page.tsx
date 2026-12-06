@@ -88,6 +88,26 @@ export default function ManagerPage() {
             Manage exercises
           </Link>
         </section>
+        <section className="rounded-xl bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-gray-900">Website settings</h2>
+          <p className="mt-2 text-sm text-gray-600">Update school details, academic rules, and portal settings.</p>
+          <Link
+            href="/manager/settings"
+            className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            Manage settings
+          </Link>
+        </section>
+        <section className="rounded-xl bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-gray-900">News</h2>
+          <p className="mt-2 text-sm text-gray-600">Publish school news and edit existing announcements.</p>
+          <Link
+            href="/manager/news"
+            className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            Manage news
+          </Link>
+        </section>
       </div>
     </main>
   );

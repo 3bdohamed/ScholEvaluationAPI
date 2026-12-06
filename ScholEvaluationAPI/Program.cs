@@ -62,6 +62,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<appdbcontext>();
     context.Database.Migrate();
     await dbinitializer1.SeedManagerAsync(context);
+    await dbinitializer1.SeedAcademicSettingAsync(context);
 }
 
 if (app.Environment.IsDevelopment())

@@ -5,8 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { apiUrl } from "@/lib/api";
+import {
+  calculateAttendanceSummary,
+  isAcademicAttendanceSettings,
+} from "@/lib/attendance";
+import type { StudentAttendanceRecord } from "@/lib/attendance";
 
-interface Student {
+interface Student extends StudentAttendanceRecord {
   id: number;
   name: string;
   studentcode: string;
@@ -80,7 +85,11 @@ interface DegreeTotals {
 }
 
 interface StudentDegreeReport {
-  student: Pick<Student, "name" | "studentcode" | "studentclass" | "group">;
+  student: Pick<Student, "name" | "studentcode" | "studentclass" | "group"> & {
+    attendancePercentage: number | null;
+    attendedSchoolDays: number;
+    totalSchoolDays: number;
+  };
   subjects: {
     name: string;
     evaluations: DegreeTotals;
@@ -315,10 +324,11 @@ export default function ManageStudentsPage() {
     }
 
     try {
-      const [rawDetails, rawExercises, rawSubjects] = await Promise.all([
+      const [rawDetails, rawExercises, rawSubjects, rawSetting] = await Promise.all([
         requestApi(`/students/${selectedStudent.id}`, token),
         requestApi("/exercise", token),
         requestApi("/subject", token),
+        requestApi("/setting/getAcademicSetting", token),
       ]);
       if (!isStudentDetails(rawDetails)) {
         throw new Error(`Student details for ${selectedStudent.name} returned an unexpected response.`);
@@ -329,11 +339,14 @@ export default function ManageStudentsPage() {
       if (!Array.isArray(rawSubjects) || !rawSubjects.every(isSubject)) {
         throw new Error("The subject list returned an unexpected response.");
       }
+      if (!isAcademicAttendanceSettings(rawSetting)) {
+        throw new Error("The academic calendar returned an unexpected response.");
+      }
       const exercises = rawExercises as Exercise[];
-        const subjects1 = rawSubjects as Subject[];
-        const subjects = rawDetails.studentclasses?.teatcherstudents.map((ts) => ts.teacher.subjects) as Subject[];
+      const subjects = rawDetails.studentclasses?.teatcherstudents.map((ts) => ts.teacher.subjects) as Subject[];
 
       const student = rawDetails;
+      const attendance = calculateAttendanceSummary(student, rawSetting);
       const assignedExercises = exercises.filter((exercise) =>
         exercise.classname === student.studentclass
         && (
@@ -402,6 +415,9 @@ export default function ManageStudentsPage() {
           studentcode: student.studentcode,
           studentclass: student.studentclass,
           group: student.group,
+          attendancePercentage: attendance.attendancePercentage,
+          attendedSchoolDays: attendance.presentDays,
+          totalSchoolDays: attendance.schoolDays,
         },
         subjects: Array.from(exercisesBySubject.values())
           .map((subject) => ({
@@ -791,6 +807,14 @@ export default function ManageStudentsPage() {
                   <td className="px-3 py-3 text-gray-900">{degreeReport.student.studentclass}</td>
                   <th scope="row" className="px-3 py-3 font-semibold text-gray-700">Group</th>
                   <td className="px-3 py-3 text-gray-900">{degreeReport.student.group}</td>
+                </tr>
+                <tr>
+                  <th scope="row" className="px-3 py-3 font-semibold text-gray-700">Attendance</th>
+                  <td colSpan={3} className="px-3 py-3 text-gray-900">
+                    {degreeReport.student.attendancePercentage === null
+                      ? "No scheduled school days in the current term"
+                      : `${degreeReport.student.attendancePercentage}% (${degreeReport.student.attendedSchoolDays}/${degreeReport.student.totalSchoolDays} school days)`}
+                  </td>
                 </tr>
               </tbody>
             </table>

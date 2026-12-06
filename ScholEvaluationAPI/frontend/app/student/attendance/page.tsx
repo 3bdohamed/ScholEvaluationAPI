@@ -3,13 +3,30 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { apiUrl } from "@/lib/api";
+import {
+  calculateAttendanceSummary,
+  isAcademicAttendanceSettings,
+} from "@/lib/attendance";
+import type {
+  AcademicAttendanceSettings,
+  StudentAttendanceRecord,
+} from "@/lib/attendance";
 import StudentPageShell from "../components/page-shell";
 
-interface StudentAttendance {
+interface StudentAttendance extends StudentAttendanceRecord {
   name: string;
   studentcode: string;
-  attendanceDays?: string[];
+  studentclass: string;
   solvedexercises?: SolvedExercise[];
+}
+
+interface AcademicSetting extends AcademicAttendanceSettings {
+  requiredAttendancePercentageSec1: number;
+  requiredAttendancePercentageSec2: number;
+  requiredAttendancePercentageSec3: number;
+  maxAllowedAbsencesSec1: number | null;
+  maxAllowedAbsencesSec2: number | null;
+  maxAllowedAbsencesSec3: number | null;
 }
 
 interface SolvedExercise {
@@ -84,11 +101,30 @@ function formatExerciseTime(value: string | null) {
   }).format(date);
 }
 
+function isAcademicSetting(value: unknown): value is AcademicSetting {
+  if (!isAcademicAttendanceSettings(value)) {
+    return false;
+  }
+
+  const setting = value as AcademicAttendanceSettings & Record<string, unknown>;
+  const isNumber = (field: unknown) => typeof field === "number" && Number.isFinite(field);
+
+  return isNumber(setting.requiredAttendancePercentageSec1)
+    && isNumber(setting.requiredAttendancePercentageSec2)
+    && isNumber(setting.requiredAttendancePercentageSec3)
+    && (setting.maxAllowedAbsencesSec1 === null || isNumber(setting.maxAllowedAbsencesSec1))
+    && (setting.maxAllowedAbsencesSec2 === null || isNumber(setting.maxAllowedAbsencesSec2))
+    && (setting.maxAllowedAbsencesSec3 === null || isNumber(setting.maxAllowedAbsencesSec3));
+}
+
 export default function StudentAttendancePage() {
   const router = useRouter();
   const [data, setData] = useState<StudentAttendance | null>(null);
+  const [academicSetting, setAcademicSetting] = useState<AcademicSetting | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSettingsLoading, setIsSettingsLoading] = useState(true);
 
   useEffect(() => {
     let isActive = true;
@@ -124,6 +160,44 @@ export default function StudentAttendancePage() {
         if (isActive) {
           setData(student);
         }
+
+        try {
+          const settingsResponse = await fetch(apiUrl("/setting/getAcademicSetting"), {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (settingsResponse.status === 401 || settingsResponse.status === 403) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("expiration");
+            localStorage.removeItem("userType");
+            router.push("/login");
+            return;
+          }
+
+          if (!settingsResponse.ok) {
+            throw new Error(`Unable to load academic settings (${settingsResponse.status}).`);
+          }
+
+          const settingResult: unknown = await settingsResponse.json();
+          if (!isAcademicSetting(settingResult)) {
+            throw new Error("The academic settings returned an unexpected response.");
+          }
+          if (isActive) {
+            setAcademicSetting(settingResult);
+          }
+        } catch (settingsLoadError) {
+          if (isActive) {
+            setSettingsError(
+              settingsLoadError instanceof Error
+                ? settingsLoadError.message
+                : "Unable to load academic settings.",
+            );
+          }
+        }
       } catch (loadError) {
         if (isActive) {
           setError(loadError instanceof Error ? loadError.message : "Unable to load attendance.");
@@ -131,6 +205,7 @@ export default function StudentAttendancePage() {
       } finally {
         if (isActive) {
           setIsLoading(false);
+          setIsSettingsLoading(false);
         }
       }
     };
@@ -145,6 +220,28 @@ export default function StudentAttendancePage() {
     const days = data?.attendanceDays ?? [];
     return [...new Set(days.map(getDateKey))].sort((a, b) => b.localeCompare(a));
   }, [data]);
+
+  const attendanceSummary = useMemo(
+    () => data && academicSetting ? calculateAttendanceSummary(data, academicSetting) : null,
+    [academicSetting, data],
+  );
+  const absentDayCount = attendanceSummary?.absentDays ?? null;
+  const holidayDayCount = attendanceSummary?.holidayDays ?? null;
+  const sectionIndex = data?.studentclass === "secondary2" ? 1 : data?.studentclass === "secondary3" ? 2 : 0;
+  const requiredAttendancePercentage = academicSetting
+    ? [
+      academicSetting.requiredAttendancePercentageSec1,
+      academicSetting.requiredAttendancePercentageSec2,
+      academicSetting.requiredAttendancePercentageSec3,
+    ][sectionIndex]
+    : null;
+  const maxAllowedAbsences = academicSetting
+    ? [
+      academicSetting.maxAllowedAbsencesSec1,
+      academicSetting.maxAllowedAbsencesSec2,
+      academicSetting.maxAllowedAbsencesSec3,
+    ][sectionIndex]
+    : null;
 
   const attendanceWeeks = useMemo(() => {
     const weeks = new Map<string, string[]>();
@@ -184,6 +281,52 @@ export default function StudentAttendancePage() {
       subtitle={data?.name ? `${data.name} · ${data.studentcode} · Review your attendance and daily activity.` : "Review your attendance history and daily activity."}
       backHref="/student"
     >
+        {settingsError && (
+          <p className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700" role="alert">
+            Academic settings could not be loaded: {settingsError}
+          </p>
+        )}
+        <section aria-label="Term and attendance summary" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-lg shadow-blue-100/50">
+            <p className="text-sm font-semibold text-indigo-600">Required attendance</p>
+            <p className="mt-2 text-2xl font-extrabold text-slate-800">
+              {isSettingsLoading ? "Loading…" : requiredAttendancePercentage === null ? "—" : `${requiredAttendancePercentage}%`}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-lg shadow-cyan-100/50">
+            <p className="text-sm font-semibold text-cyan-700">Maximum allowed absences</p>
+            <p className="mt-2 text-2xl font-extrabold text-slate-800">
+              {isSettingsLoading ? "Loading…" : !academicSetting ? "—" : maxAllowedAbsences === null ? "No limit" : `${maxAllowedAbsences} days`}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100/50">
+            <p className="text-sm font-semibold text-blue-700">Term starts</p>
+            <p className="mt-2 text-lg font-bold text-slate-800">
+              {isSettingsLoading || !academicSetting ? "—" : formatAttendanceDate(academicSetting.termStartDate)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100/50">
+            <p className="text-sm font-semibold text-blue-700">Term ends</p>
+            <p className="mt-2 text-lg font-bold text-slate-800">
+              {isSettingsLoading || !academicSetting ? "—" : formatAttendanceDate(academicSetting.termEndDate)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-rose-100 bg-white p-5 shadow-lg shadow-rose-100/50">
+            <p className="text-sm font-semibold text-rose-700">Absent school days</p>
+            <p className="mt-2 text-2xl font-extrabold text-slate-800">
+              {isSettingsLoading || isLoading ? "Loading…" : absentDayCount === null ? "—" : absentDayCount}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Calculated from term weekdays without an attendance record.</p>
+          </div>
+          <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-lg shadow-emerald-100/50">
+            <p className="text-sm font-semibold text-emerald-700">School holidays</p>
+            <p className="mt-2 text-2xl font-extrabold text-slate-800">
+              {isSettingsLoading || isLoading ? "Loading…" : holidayDayCount === null ? "—" : holidayDayCount}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Configured holiday dates in your term to date.</p>
+          </div>
+        </section>
+
         <section className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-xl shadow-blue-100/70">
           <div className="flex items-center justify-between border-b border-blue-100 bg-gradient-to-r from-indigo-600 to-cyan-500 px-6 py-5">
             <h2 className="text-lg font-bold text-white">Attendance history</h2>

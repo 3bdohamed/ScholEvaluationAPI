@@ -57,6 +57,34 @@ namespace ScholEvaluationAPI.Migrations
                     b.ToTable("Manegars");
                 });
 
+            modelBuilder.Entity("ScholEvaluationAPI.Models.news", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("targeted")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("news");
+                });
+
             modelBuilder.Entity("ScholEvaluationAPI.Models.questiongroup.paragraph", b =>
                 {
                     b.Property<int>("id")
@@ -218,6 +246,107 @@ namespace ScholEvaluationAPI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("subjects");
+                });
+
+            modelBuilder.Entity("SchoolEvaluations.Models.AcademicSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Administration")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("AutoLockOnTermEnd")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DefaultLanguage")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EnableStudentPortal")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxAllowedAbsencesSec1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxAllowedAbsencesSec2")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxAllowedAbsencesSec3")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("PassingDegreePercentageSec1")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PassingDegreePercentageSec2")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PassingDegreePercentageSec3")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RequiredAttendancePercentageSec1")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RequiredAttendancePercentageSec2")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("RequiredAttendancePercentageSec3")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("TermEndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TermName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("TermStartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("government")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("schoolName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AcademicSettings");
+                });
+
+            modelBuilder.Entity("SchoolEvaluations.Models.Holiday", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AcademicSettingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcademicSettingId");
+
+                    b.ToTable("Holidays");
                 });
 
             modelBuilder.Entity("firstweb.Models.SolvedChoose", b =>
@@ -571,6 +700,17 @@ namespace ScholEvaluationAPI.Migrations
                     b.Navigation("paragraphh");
                 });
 
+            modelBuilder.Entity("SchoolEvaluations.Models.Holiday", b =>
+                {
+                    b.HasOne("SchoolEvaluations.Models.AcademicSetting", "AcademicSetting")
+                        .WithMany("Holidays")
+                        .HasForeignKey("AcademicSettingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AcademicSetting");
+                });
+
             modelBuilder.Entity("firstweb.Models.SolvedChoose", b =>
                 {
                     b.HasOne("firstweb.Models.choose", "Choose")
@@ -703,6 +843,11 @@ namespace ScholEvaluationAPI.Migrations
             modelBuilder.Entity("ScholEvaluationAPI.Models.subject", b =>
                 {
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("SchoolEvaluations.Models.AcademicSetting", b =>
+                {
+                    b.Navigation("Holidays");
                 });
 
             modelBuilder.Entity("firstweb.Models.choose", b =>

@@ -4,8 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { apiUrl } from "@/lib/api";
+import {
+  calculateAttendanceSummary,
+  isAcademicAttendanceSettings,
+} from "@/lib/attendance";
+import type {
+  AcademicAttendanceSettings,
+  StudentAttendanceRecord,
+} from "@/lib/attendance";
 
-interface Student {
+interface Student extends StudentAttendanceRecord {
   id: number;
   name: string;
   studentcode: string;
@@ -60,6 +68,7 @@ interface StatisticsData {
   teacher: Teacher;
   exercises: Exercise[];
   submissions: SolvedExercise[];
+  academicSetting: AcademicAttendanceSettings;
 }
 
 interface CategoryStatistics {
@@ -77,6 +86,9 @@ interface StudentStatistics {
   other: CategoryStatistics;
   total: CategoryStatistics;
   uncorrected: number;
+  attendancePercentage: number | null;
+  attendedDays: number;
+  schoolDays: number;
 }
 
 const categories = [
@@ -155,6 +167,7 @@ export default function TeacherStatisticsPage() {
           fetch(apiUrl("/teacher/0"), { headers }),
           fetch(apiUrl("/exercise"), { headers }),
           fetch(apiUrl("/solvedexercise"), { headers }),
+          fetch(apiUrl("/setting/getAcademicSetting"), { headers }),
         ]);
 
         if (responses.some((response) => response.status === 401 || response.status === 403)) {
@@ -171,13 +184,17 @@ export default function TeacherStatisticsPage() {
           throw new Error(`Unable to load student statistics (${failedResponse.status}).`);
         }
 
-        const [teacher, exercises, submissions] = await Promise.all([
+        const [teacher, exercises, submissions, academicSetting] = await Promise.all([
           responses[0].json() as Promise<Teacher>,
           responses[1].json() as Promise<Exercise[]>,
           responses[2].json() as Promise<SolvedExercise[]>,
+          responses[3].json() as Promise<unknown>,
         ]);
+        if (!isAcademicAttendanceSettings(academicSetting)) {
+          throw new Error("The academic calendar returned an unexpected response.");
+        }
         if (isActive) {
-          setData({ teacher, exercises, submissions });
+          setData({ teacher, exercises, submissions, academicSetting });
         }
       } catch (loadError) {
         if (isActive) {
@@ -266,12 +283,16 @@ export default function TeacherStatisticsPage() {
           correct: combined.correct + statistics[key].correct,
           possible: combined.possible + statistics[key].possible,
         }), createEmptyCategory());
+        const attendance = calculateAttendanceSummary(student, data.academicSetting);
 
         return {
           student,
           ...statistics,
           total,
           uncorrected,
+          attendancePercentage: attendance.attendancePercentage,
+          attendedDays: attendance.presentDays,
+          schoolDays: attendance.schoolDays,
         };
       })
       .sort((left, right) =>
@@ -289,6 +310,13 @@ export default function TeacherStatisticsPage() {
     possible: combined.possible + item.total.possible,
     uncorrected: combined.uncorrected + item.uncorrected,
   }), { students: 0, completed: 0, exercises: 0, correct: 0, possible: 0, uncorrected: 0 });
+  const studentsWithAttendance = studentStatistics.filter((item) => item.attendancePercentage !== null);
+  const averageAttendance = studentsWithAttendance.length === 0
+    ? null
+    : Math.round(
+      studentsWithAttendance.reduce((sum, item) => sum + (item.attendancePercentage ?? 0), 0)
+      / studentsWithAttendance.length,
+    );
 
   const subjectName = data?.teacher.subjectname
     ?? data?.teacher.subjects?.subjectName
@@ -321,12 +349,13 @@ export default function TeacherStatisticsPage() {
           </p>
         ) : (
           <>
-            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Subject overview">
+            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6" aria-label="Subject overview">
               {[
                 { label: "Students", value: totals.students },
                 { label: "Exercises completed", value: `${totals.completed}/${totals.exercises}` },
                 { label: "Points", value: `${totals.correct}/${totals.possible}` },
                 { label: "Overall score", value: `${percentage(totals.correct, totals.possible)}%` },
+                { label: "Average attendance", value: averageAttendance === null ? "—" : `${averageAttendance}%` },
                 { label: "Awaiting correction", value: totals.uncorrected },
               ].map(({ label, value }) => (
                 <article key={label} className="rounded-xl bg-white p-4 shadow-sm">
@@ -341,11 +370,12 @@ export default function TeacherStatisticsPage() {
                 Student progress by exercise type
               </h2>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[66rem] text-left text-sm">
+                <table className="w-full min-w-[72rem] text-left text-sm">
                   <thead className="border-b border-gray-200 text-xs uppercase text-gray-500">
                     <tr>
                       <th scope="col" className="px-3 py-3">Student</th>
                       <th scope="col" className="px-3 py-3">Class / group</th>
+                      <th scope="col" className="px-3 py-3">Attendance</th>
                       {categories.map(({ key, title }) => (
                         <th scope="col" key={key} className="px-3 py-3">{title}</th>
                       ))}
@@ -364,6 +394,16 @@ export default function TeacherStatisticsPage() {
                         </th>
                         <td className="px-3 py-3">
                           {item.student.studentclass} / {item.student.group}
+                        </td>
+                        <td className="px-3 py-3">
+                          {item.attendancePercentage === null ? (
+                            "—"
+                          ) : (
+                            <>
+                              <span className="block font-medium">{item.attendancePercentage}%</span>
+                              <span className="text-xs text-gray-500">{item.attendedDays}/{item.schoolDays} school days</span>
+                            </>
+                          )}
                         </td>
                         {categories.map(({ key }) => {
                           const stats = item[key];
